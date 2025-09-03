@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ProtonMail/go-crypto/openpgp"
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing"
 	"github.com/go-git/go-git/v5/plumbing/transport/http"
@@ -331,11 +332,46 @@ func commitLocalChanges(status git.Status, config *config.GitXargsConfig, reposi
 		}
 	}
 
+	var entity *openpgp.Entity
+
+	if config.PrivateSigningKeyFile != "" {
+		privFile, err := os.Open(config.PrivateSigningKeyFile)
+		if err != nil {
+			panic(err)
+		}
+		entityList, err := openpgp.ReadArmoredKeyRing(privFile)
+		if err != nil {
+			panic(err)
+		}
+		if len(entityList) != 1 {
+			logger.Panicf("Expected onlye 1 entity. There are %d PGP entities", len(entityList))
+		}
+		entity = entityList[0]
+		if config.PrivateSigningKeyPassword != "" {
+			passphrase := []byte(config.PrivateSigningKeyPassword)
+			if entity.PrivateKey.Encrypted {
+				err := entity.PrivateKey.Decrypt(passphrase)
+				if err != nil {
+					panic(err)
+				}
+			}
+			for _, subkey := range entity.Subkeys {
+				if subkey.PrivateKey != nil && subkey.PrivateKey.Encrypted {
+					err := subkey.PrivateKey.Decrypt(passphrase)
+					if err != nil {
+						panic(err)
+					}
+				}
+			}
+		}
+	}
+
 	// With all our untracked files staged, we can now create a commit, passing the All
 	// option when configuring our commit option so that all modified and deleted files
 	// will have their changes committed
 	commitOps := &git.CommitOptions{
-		All: true,
+		All:     true,
+		SignKey: entity,
 	}
 
 	_, commitErr := worktree.Commit(config.CommitMessage, commitOps)
