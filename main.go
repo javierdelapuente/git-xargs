@@ -79,6 +79,8 @@ func setupApp() *cli.App {
 		common.GenericMaxConcurrentClonesFlag,
 		common.GenericNoSkipCIFlag,
 		common.GenericKeepClonedRepositoriesFlag,
+		common.GenericPrivateSigningKeyFileFlag,
+		common.GenericPrivateSigningKeyPasswordFlag,
 	}
 
 	app.Action = cmd.RunGitXargs

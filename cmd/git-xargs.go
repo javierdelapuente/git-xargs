@@ -41,6 +41,8 @@ func parseGitXargsConfig(c *cli.Context) (*config.GitXargsConfig, error) {
 	config.SecondsToSleepBetweenPRs = c.Int("seconds-between-prs")
 	config.PullRequestRetries = c.Int("max-pr-retries")
 	config.SecondsToSleepWhenRateLimited = c.Int("seconds-to-wait-when-rate-limited")
+	config.PrivateSigningKeyFile = c.String("signing-private-key-file")
+	config.PrivateSigningKeyPassword = c.String("signing-private-key-password")
 	maxConcurrentClones := c.Int("max-concurrent-clones")
 	if maxConcurrentClones > 0 {
 		config.CloneJobsLimiter = make(chan struct{}, maxConcurrentClones)

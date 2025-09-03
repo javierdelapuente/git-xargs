@@ -42,6 +42,8 @@ type GitXargsConfig struct {
 	NoSkipCI                      bool
 	RetainLocalRepos              bool
 	Ticker                        *time.Ticker
+	PrivateSigningKeyFile         string
+	PrivateSigningKeyPassword     string
 }
 
 // NewGitXargsConfig sets reasonable defaults for a GitXargsConfig and returns a pointer to the config

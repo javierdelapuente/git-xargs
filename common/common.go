@@ -18,6 +18,8 @@ const (
 	PullRequestReviewersFlagName         = "reviewers"
 	PullRequestTeamReviewersFlagName     = "team-reviewers"
 	SecondsToWaitBetweenPrsFlagName      = "seconds-between-prs"
+	PrivateSigningKeyFileFlagName        = "signing-private-key-file"
+	PrivateSigningKeyPasswordFlagName    = "signing-private-key-password"
 	DefaultCommitMessage                 = "git-xargs programmatic commit"
 	DefaultPullRequestTitle              = "git-xargs programmatic pull request"
 	DefaultPullRequestDescription        = "git-xargs programmatic pull request"
@@ -83,6 +85,14 @@ var (
 		Name:  PullRequestDescriptionFlagName,
 		Usage: "The description to add to pull requests opened by git-xargs",
 		Value: DefaultPullRequestDescription,
+	}
+	GenericPrivateSigningKeyFileFlag = cli.StringFlag{
+		Name:  PrivateSigningKeyFileFlagName,
+		Usage: "The gpg private key file exported with gpg --export-secret-keys -a ...",
+	}
+	GenericPrivateSigningKeyPasswordFlag = cli.StringFlag{
+		Name:  PrivateSigningKeyPasswordFlagName,
+		Usage: "Password for the gpg private key",
 	}
 	GenericPullRequestReviewersFlag = cli.StringSliceFlag{
 		Name:  PullRequestReviewersFlagName,
